@@ -1,0 +1,22 @@
+apiVersion: skaffold/v2beta5
+kind: Config
+
+build:
+  local:
+    push: false
+  artifacts:
+    - image: gcr.io/puntolux/facebook-lead-processor
+      context: .
+      docker:
+        dockerfile: webhook_service/Dockerfile
+    - image: gcr.io/puntolux/facebook-subscriber
+      context: .
+      docker:
+        dockerfile: subscriber_service/Dockerfile
+
+deploy:
+  kubectl:
+    manifests:
+      - kubernetes/pubsub-emulator.yaml
+      - kubernetes/facebook-lead-processor.yaml
+      - kubernetes/subscriber-service.yaml

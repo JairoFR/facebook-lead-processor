@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: facebook-lead-processor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: facebook-lead-processor
+  template:
+    metadata:
+      labels:
+        app: facebook-lead-processor
+    spec:
+      containers:
+        - name: facebook-lead-processor-container
+          image: gcr.io/puntolux/facebook-lead-processor
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: VERIFY_TOKEN
+              value: "TU_VERIFY_TOKEN_REAL"
+            - name: PUBSUB_EMULATOR_HOST
+              value: "pubsub-emulator:8085"
+            - name: PUBSUB_PROJECT_ID
+              value: "local-project"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: facebook-lead-processor
+  labels:
+    app: facebook-lead-processor
+spec:
+  type: LoadBalancer  # 🔹 Permite acceso desde fuera del cluster
+  selector:
+    app: facebook-lead-processor
+  ports:
+    - protocol: TCP
+      port: 8080          # Puerto interno del contenedor (Flask)
+      targetPort: 8080    # Puerto donde escucha Flask
+      nodePort: 32080     # Puerto accesible por NodePort (opcional)
